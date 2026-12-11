@@ -15,6 +15,7 @@ python3 -c 'import ast, sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]
   skills/visual-explain/manim/examples/spotify-rap/*.py || fail=1
 # the film player script must parse
 if command -v node >/dev/null; then
+  node tests/row-merge.js || fail=1
   python3 -c 'import re, sys; print(re.findall(r"^<script>(.*?)^</script>", open(sys.argv[1]).read(), re.S | re.M)[0])' \
     skills/visual-explain/manim/film-player.html >"${TMPDIR:-/tmp}/ve-film-player.js"
   node --check "${TMPDIR:-/tmp}/ve-film-player.js" || { echo "film-player.html script"; fail=1; }

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How an inner join combines rows</title>
+<style>
+:root{color-scheme:light dark;font:16px system-ui;background:#f8fafc;color:#253449}body{max-width:920px;margin:48px auto;padding:0 20px}h1{font-size:27px}p{line-height:1.5}.summary{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:16px}.box{border:1px solid #94a3b8;border-radius:6px;background:#fff;padding:14px}.box h2{font-size:15px;margin:0 0 10px}.box code{display:block;line-height:1.8}.note{font-size:14px}.frame{overflow-x:auto;border:1px solid #cbd5e1;border-radius:6px;background:#fff;margin-top:20px}svg{width:100%;min-width:650px;display:block}.row{fill:#eff6ff;stroke:#64748b}.out{fill:#dbeafe;stroke:#3b82f6}.ink{fill:#253449;font:15px system-ui}.mono{fill:#253449;font:14px monospace}.soft{fill:#475569;font:13px system-ui}.controls{display:flex;gap:8px;margin:12px 0}button{font:inherit;padding:9px 16px;cursor:pointer}button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}[hidden]{display:none!important}@media(max-width:600px){.summary{grid-template-columns:1fr}}@media(prefers-color-scheme:dark){:root{background:#101820;color:#e2e8f0}.box,.frame{background:#1b2633}.row{fill:#263b50}.out{fill:#1d4973}.ink,.mono,.soft{fill:#e2e8f0}}
+</style></head><body>
+<h1>Two files become one joined result</h1><p>Illustrative inner join on <code>id</code>: matched rows combine; unmatched rows are excluded. The inputs stay unchanged.</p>
+<div class="summary" aria-label="Complete static before and after"><section class="box"><h2>File A</h2><code>A · 10<br>B · 20<br>C · 30</code></section><section class="box"><h2>File B</h2><code>A · X<br>B · Y<br>D · Z</code></section><section class="box"><h2>Joined result</h2><code>A · 10 · X<br>B · 20 · Y</code><span class="note">C and D have no match.</span></section></div>
+<section id="animation" hidden><h2>Watch the rows combine</h2><p class="note">The matching pairs meet and become output rows. Unmatched rows fade out; they remain in their input files.</p>
+<div class="frame"><svg viewBox="0 0 760 270" role="img" aria-labelledby="merge-title merge-desc"><title id="merge-title">Animated inner join</title><desc id="merge-desc">Rows A and B in the two input files move together and form two output rows. Rows C and D have no match and are excluded from the result.</desc>
+<text class="ink" x="65" y="34">File A</text><text class="ink" x="600" y="34">File B</text><text class="soft" x="290" y="254">Joined result</text>
+<g id="left-a"><rect class="row" x="50" y="55" width="130" height="36" rx="4"/><text class="mono" x="64" y="79">A · 10</text></g><g id="right-a"><rect class="row" x="580" y="55" width="130" height="36" rx="4"/><text class="mono" x="594" y="79">A · X</text></g>
+<g id="left-b"><rect class="row" x="50" y="110" width="130" height="36" rx="4"/><text class="mono" x="64" y="134">B · 20</text></g><g id="right-b"><rect class="row" x="580" y="110" width="130" height="36" rx="4"/><text class="mono" x="594" y="134">B · Y</text></g>
+<g id="left-c"><rect class="row" x="50" y="165" width="130" height="36" rx="4"/><text class="mono" x="64" y="189">C · 30</text></g><g id="right-d"><rect class="row" x="580" y="165" width="130" height="36" rx="4"/><text class="mono" x="594" y="189">D · Z</text></g>
+<g id="result-a" opacity="0"><rect class="out" x="275" y="75" width="210" height="36" rx="4"/><text class="mono" x="292" y="99">A · 10 · X</text></g><g id="result-b" opacity="0"><rect class="out" x="275" y="130" width="210" height="36" rx="4"/><text class="mono" x="292" y="154">B · 20 · Y</text></g><text id="removed" class="soft" x="278" y="210" opacity="0">C and D excluded: no match</text></svg></div>
+<div class="controls"><button type="button" id="play">Play</button><button type="button" id="reset">Reset</button></div><p id="status" role="status" aria-live="polite">Ready to play.</p></section>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) return;
+  const root = document.getElementById('animation'), button = document.getElementById('play');
+  const status = document.getElementById('status');
+  const get = id => document.getElementById(id);
+  let elapsed = 0, last = null, frame = 0, playing = false;
+  const clamp = x => Math.max(0, Math.min(1, x));
+  function draw(ms) {
+    const move = clamp((ms - 500) / 2200), merge = clamp((ms - 2400) / 800), drop = clamp((ms - 3000) / 900);
+    for (const id of ['left-a','left-b']) { get(id).setAttribute('transform', `translate(${200 * move} ${20 * move})`); get(id).setAttribute('opacity', 1 - merge); }
+    for (const id of ['right-a','right-b']) { get(id).setAttribute('transform', `translate(${-200 * move} ${20 * move})`); get(id).setAttribute('opacity', 1 - merge); }
+    for (const id of ['result-a','result-b']) get(id).setAttribute('opacity', merge);
+    for (const id of ['left-c','right-d']) get(id).setAttribute('opacity', 1 - drop);
+    get('removed').setAttribute('opacity', drop);
+  }
+  function tick(now) {
+    if (!playing) return;
+    if (last !== null) elapsed = Math.min(4200, elapsed + now - last);
+    last = now; draw(elapsed);
+    if (elapsed >= 4200) { playing = false; button.textContent = 'Replay'; status.textContent = 'Complete: A and B joined; C and D excluded.'; return; }
+    frame = requestAnimationFrame(tick);
+  }
+  button.addEventListener('click', () => {
+    if (playing) { playing = false; cancelAnimationFrame(frame); button.textContent = 'Play'; status.textContent = 'Paused.'; return; }
+    if (elapsed >= 4200) elapsed = 0;
+    playing = true; last = null; button.textContent = 'Pause'; status.textContent = 'Playing the join.'; frame = requestAnimationFrame(tick);
+  });
+  get('reset').addEventListener('click', () => { playing = false; cancelAnimationFrame(frame); elapsed = 0; last = null; draw(0); button.textContent = 'Play'; status.textContent = 'Ready to play.'; });
+  reduced.addEventListener('change', e => { if (e.matches) { playing = false; cancelAnimationFrame(frame); root.hidden = true; } });
+  draw(0); root.hidden = false;
+})();
+</script></body></html>

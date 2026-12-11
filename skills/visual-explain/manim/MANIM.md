@@ -34,16 +34,22 @@ VE_DATA="${CLAUDE_PLUGIN_DATA}" "<skill-dir>/manim/ve-manim" doctor    # venv, f
 
 1. **Facts first.** Same rule as the page: every number and name in a film comes from the
    source. Label made-up examples (row ids, sample values) as illustrative on the page.
-2. **Storyboard before code.** Write a table per film: beat → caption (≤ 1 short
-   sentence) → what moves. One concept per film, 4–8 beats, 20–30 s. Typically 4–8
-   films per page. Show the storyboard to the user if the scope is unclear.
+2. **Storyboard before code.** Write a table per film: beat → objects and values before →
+   actual transformation → objects and values after → brief caption. Track object identity,
+   including merges, splits, removals and changed values. Prefer one focused film for each
+   concept that truly benefits from motion; choose duration and beat count for clarity.
+   Do not animate a state diagram by highlighting arrows or states in sequence. A static
+   diagram is better unless the film also reveals a meaningful evolving data structure,
+   computation or effect. A request for animation alone does not require a film.
 3. **Scaffold**: `ve-manim new <proj>` creates `<proj>/scenes/` with `common.py`
    (house style), `custom_config.yml` (background, fps) and `s1_example.py`.
    One file per film: `s1_<topic>.py` holding `class S1Topic(Base)`.
 4. **Draft render**: `ve-manim render <proj> s1_topic.py S1Topic` (480p). It prints the
    video path or the traceback tail. Full log: `scenes/.last-render.log`.
 5. **Review**: `ve-manim sheet <proj> S1Topic` gives one PNG of 6 frames, 2 per row,
-   with the timestamps printed. Read that single image. Check for overlaps, text running
+   with the timestamps printed. Read the image and watch the actual film when possible:
+   check that identity and intermediate changes are intelligible, not just the endpoints.
+   Check for overlaps, text running
    off-frame, captions colliding with content, arrows crossing labels, and wrong facts.
    For one exact moment: `ve-manim frames <proj> S1Topic 7.5,12`.
 6. **Fix and re-draft** (at most twice), then the **final**: `ve-manim render <proj> s1_topic.py --hd`.
@@ -165,16 +171,16 @@ graphs. Most of their math examples need LaTeX.
 - Use the block from `<skill-dir>/manim/film-player.html`: CSS, one section per film
   with `src="vid:SceneClass"` and `poster="poster:SceneClass"`, and the script.
   **No native `controls`**: they cover the burned-in captions. The snippet adds a bar
-  under the video (play, seek, time, speed, fullscreen), autoplays muted at ≥ 60%
-  visibility, pauses the others, and honours `prefers-reduced-motion`.
+  under the video (play, seek, time, speed, fullscreen), starts paused and pauses other
+  films when the viewer plays one.
 - Under each film: a `facts` chip row (the numbers it shows) and one `💡` tip line.
   No paragraphs.
 - `ve-manim embed <proj>/page.html <proj>/index.html` inlines every film as base64, with
   a poster from its last frame, so the page is one self-contained file (expect ≈ 1.3 ×
   the total MP4 size). `--external` writes `media/` next to the output instead, for
   pages over ~25 MB or when the user wants small HTML.
-- The films complement the interactive SVG views, they don't replace them: keep the
-  who's-who cards and the E2E player when the subject has a flow.
+- Pair the film with a concise static view of the inputs, result and relevant rules.
+  Add other views only when they teach something distinct; do not require a flow player.
 
 ## 7. Worked example
 

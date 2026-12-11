@@ -1,11 +1,21 @@
 {
   "name": "visual-explain",
   "displayName": "Visual Explain",
-  "version": "0.2.0",
-  "description": "Explain any codebase, system, paper or concept as one self-contained HTML page of schematic diagrams, BPMN processes and step-by-step animated replays. Optional 3b1b manim films, rendered only when you ask; the renderer installs itself in the background.",
+  "version": "0.3.0",
+  "description": "Explain systems and concepts in self-contained HTML with static diagrams and meaningful data transformations. Optional 3b1b Manim films.",
   "author": {
     "name": "Eknid Mucollari"
   },
   "license": "MIT",
-  "keywords": ["explain", "diagrams", "bpmn", "replay", "animation", "html", "visualization", "manim", "3b1b"]
+  "keywords": [
+    "explain",
+    "diagrams",
+    "bpmn",
+    "replay",
+    "animation",
+    "html",
+    "visualization",
+    "manim",
+    "3b1b"
+  ]
 }

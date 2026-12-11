@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-11
+
+- Default to complete static diagrams; animate object and data transformations instead
+  of stepping through highlighted arrows. Preserve a static alternative.
+- Add a 54-category diagram selection guide inspired by Diagram Design, plus worked
+  static state/sequence examples and an animated, row-accounted inner join.
+- Revise Manim storyboards to track evolving objects and review actual motion.
+
 ## 0.2.0 — 2026-10-27
 
 - New default visual language, taken from the user's reference images: schematic,

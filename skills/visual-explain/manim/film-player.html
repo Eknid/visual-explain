@@ -7,8 +7,7 @@
 
   Why no native `controls`: the browser's control bar covers the caption burned into the
   bottom of every film. The custom bar sits under the video instead.
-  Behaviour: plays muted when ≥60% visible, pauses when scrolled away, one film at a time,
-  a user pause disables autoplay for that film, no autoplay under prefers-reduced-motion.
+  Behaviour: starts paused and plays only on request, with one film playing at a time.
 -->
 
 <!-- 1. CSS -->
@@ -35,13 +34,10 @@
 <!-- 3. JS -->
 <script>
 (()=>{
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const films=[...document.querySelectorAll('video[data-film]')];
   const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
   const pauseOthers=v=>films.forEach(o=>{if(o!==v&&!o.paused){o.dataset.sys='1';o.pause();delete o.dataset.sys}});
   films.forEach(v=>{
-    v.dataset.auto='1';
-    v.addEventListener('pause',()=>{if(!v.dataset.sys)v.dataset.auto='0'});
     const bar=document.createElement('div');bar.className='vbar';
     bar.innerHTML='<button class="vp">▶ Play</button><input class="vr" type="range" min="0" max="1000" value="0" aria-label="Seek"><span class="vt">0:00</span><button class="vs" aria-label="Speed">1×</button><button class="vf" aria-label="Full screen">⛶</button>';
     v.parentElement.after(bar);
@@ -57,11 +53,6 @@
     bf.onclick=()=>{(v.requestFullscreen||v.webkitRequestFullscreen||(()=>{})).call(v)};
     tick();
   });
-  if(reduce)return;
-  const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
-    if(e.isIntersecting&&e.intersectionRatio>=.6){if(v.dataset.auto==='1'&&v.paused&&!v.ended){pauseOthers(v);v.play().catch(()=>{})}}
-    else if(!v.paused){v.dataset.sys='1';v.pause();delete v.dataset.sys}
-  }),{threshold:[0,.6]});
-  films.forEach(v=>vo.observe(v));
+
 })();
 </script>

@@ -1,7 +1,8 @@
 # visual-explain
 
 A Claude Code plugin that answers "explain X" with **one self-contained HTML page of
-diagrams and animations** instead of a wall of text. Optionally, it adds rendered
+diagrams** instead of a wall of text. Motion is reserved for meaningful changes,
+such as rows joining, filtering, or reorganizing. Optionally, it adds rendered
 explainer films made with [3b1b manim](https://github.com/3b1b/manim) (`manimgl`).
 
 | Piece                  | What it is                                                             |
@@ -11,11 +12,17 @@ explainer films made with [3b1b manim](https://github.com/3b1b/manim) (`manimgl`
 | `tools/ve-check`       | Script syntax, kit layout report, light/dark/phone screenshots         |
 | `manim/` toolkit       | `ve-manim` CLI, house-style scene template, film player, playbook      |
 | SessionStart hook      | Installs the manim renderer in the background, once                    |
-| Worked examples        | `reference/kit.html`, `manim/examples/spotify-rap`                     |
+| Worked examples        | Static state and sequence diagrams, a row-level join animation, the kit, and Manim examples |
+| Diagram selection      | `reference/diagram-types.md` covers 54 diagram categories and links to examples |
 
-**Films are opt-in.** Claude makes manim films only when you ask for them ("…with manim
-films"). If it thinks films would help, it asks first, because they cost many more
-tokens and minutes than the default SVG/JS animations.
+**Static by default.** Arrows already show a route, so the plugin does not add a
+step player just to highlight it. Motion shows how actual objects or data change.
+[See the static examples](skills/visual-explain/reference/example-static-types.html)
+and [the animated row join](skills/visual-explain/reference/example-row-merge.html).
+Rendered Manim films are opt-in: request Manim, 3b1b, or a rendered video.
+
+The diagram selection guide was informed by [Diagram Design](https://github.com/cathrynlavery/diagram-design)
+(MIT). Visual Explain retains its own visual style, source verification, and motion policy.
 
 ## Install (local, nothing published)
 
@@ -95,7 +102,7 @@ Layout:
 .claude-plugin/marketplace.json   local marketplace (source "./")
 hooks/hooks.json                  SessionStart → scripts/ensure-manim.sh
 skills/visual-explain/SKILL.md    the skill
-skills/visual-explain/reference/  kit.html (visual language + figures), example-architecture.html
+skills/visual-explain/reference/  diagram-types.md, static and row-merge examples, kit.html
 skills/visual-explain/tools/      ve-check
 skills/visual-explain/manim/      MANIM.md playbook, ve-manim, install.sh, vetools.py,
                                   template/, film-player.html, examples/
